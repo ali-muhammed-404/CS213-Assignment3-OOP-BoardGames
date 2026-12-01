@@ -1,5 +1,5 @@
 // File with team details and who did which part of the code
-SECTION:       S31, S32 (Library Lab)
+SECTION:      S31, S32 (Library Lab)
 
 ZIP_FILE:     A3_S31_Part1_Mohamed_20250404_20250602_20250641_20251132.zip
 
