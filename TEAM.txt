@@ -1,24 +1,29 @@
 // File with team details and who did which part of the code
-SECTION:       S05
+SECTION:       S31, S32 (Library Lab)
 
-ZIP_FILE:      CS213_A2_Part2_S05_ID1_ID2_ID3_ID4.zip
+ZIP_FILE:      A3_S31_Part1_Mohamed_20250404_20250602_20250641_20251132.zip
 
-ID1:           20250001
-NAME1:         Full Name
-FILES1:        Memory.h, Memory.cpp
+ID1:          20250404
+NAME1:        Ali Mohamed Abdelaty Mohamed
+FILES1:       SUS_Game.h, SUS_Game.cpp, FourInARow_Game.h, FourInARow_Game.cpp
 
-ID2:           20250002
-NAME2:         Full Name
-FILES2:        CPU.h, CPU.cpp
+ID2:          20250602
+NAME2:        Mahmoud Ahmed Mohamed Sabry
+FILES2:       5x5_Game.h, 5x5_Game.cpp, Word_Game.h, Word_Game.cpp
 
-ID3:           20250003
-NAME3:         Full Name
-FILES3:        Machine.h, Machine.cpp
+ID3:          20250641
+NAME3:        Mostafa Mohamed Saleh Farah
+FILES3:       Misere_Game.h, Misere_Game.cpp, Diamond_Game.h, Diamond_Game.cpp
 
-ID4:           20250004
-NAME4:         Full Name
-FILES4:        A2-S05-IDs.cpp
+ID4:          20251132
+NAME4:        Khaled Osama Mostafa
+FILES4:       4x4_Game.h, 4x4_Game.cpp, Pyramid_Game.h, Pyramid_Game.cpp
 
-GITHUB:        https://github.com/...
+GROUP_GAMES:  TBD (3 games from #9-#13 + files)
+MENU_REVIEW:  main.cpp + Peer Review (1->2->3->4->1)
+SMART_AI:     TBD (who implements Smart AI for individual games)
+GUI_BONUS:    TBD (who implements Windows GUI for the app)
+
+GITHUB:        https://github.com/ali-muhammed-404/CS213-Assignment3-OOP-BoardGames
 VIDEO_DESIGN:  https://youtube.com/...
 VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
