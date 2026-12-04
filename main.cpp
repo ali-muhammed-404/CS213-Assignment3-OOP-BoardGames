@@ -1,5 +1,6 @@
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
+#include "InfinityXO_Game.h"
 #include "XO5x5_Game.h"
 #include <iostream>
 using namespace std;
@@ -22,6 +23,15 @@ void play_xo5x5()
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_infinityXO()
+{
+    auto ui = make_shared<InfinityXOConsoleUI>();
+    auto board = make_shared<InfinityXOBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main()
 {
@@ -32,6 +42,7 @@ int main()
              << "==============================\n"
              << "1. Classic X-O (3x3)\n"
              << "2. X-O (5x5)\n"
+             << "3. InfinityX-O (3x3)\n"
              << "0. Exit\n"
              << "Choose a game: ";
 
@@ -54,6 +65,9 @@ int main()
         case 2:
             play_xo5x5();
             break;
+        case 3:
+            play_infinityXO();
+            break;
         default:
             cout << "Invalid choice. Try again.\n";
             break;
@@ -62,7 +76,8 @@ int main()
     return 0;
 }
 /*
-g++ main.cpp XO_Game.cpp XO5x5_Game.cpp -o main && "d:\PythonProjects\C++\Assignments\Assignment3\CS213-Assignment3-OOP-BoardGames\"main
+g++ main.cpp XO_Game.cpp XO5x5_Game.cpp InfinityXO_Game.cpp -o main && "d:\PythonProjects\C++\Assignments\Assignment3\CS213-Assignment3-OOP-BoardGames\"main
 
 for random 5x5:             2 me 1 random 2
+for random 3x3              3 me 1 random 2
 */
