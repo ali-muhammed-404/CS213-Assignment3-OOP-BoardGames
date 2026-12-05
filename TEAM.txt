@@ -1,29 +1,32 @@
 // File with team details and who did which part of the code
-SECTION:      S31, S32 (Library Lab)
+SECTION:       S31, S32 (Library Lab)
 
-ZIP_FILE:     A3_S31_Part1_Mohamed_20250404_20250602_20250641_20251132.zip
+ZIP_FILE:      A3_S31_Part1_Mohamed_20250404_20250602_20250641_20251132.zip
 
-ID1:          20250404
-NAME1:        Ali Mohamed Abdelaty Mohamed
-FILES1:       SUS_Game.h, SUS_Game.cpp, FourInARow_Game.h, FourInARow_Game.cpp
+ID1:           20250404
+NAME1:         Ali Mohamed Abdelaty Mohamed
+FILES1:        (Part 2) SUS_Game.h, SUS_Game.cpp, FourInARow_Game.h, FourInARow_Game.cpp
 
-ID2:          20250602
-NAME2:        Mahmoud Ahmed Mohamed Sabry
-FILES2:       5x5_Game.h, 5x5_Game.cpp, Word_Game.h, Word_Game.cpp
+ID2:           20250602
+NAME2:         Mahmoud Ahmed Mohamed Sabry
+FILES2:        (Part 2) 5x5_Game.h, 5x5_Game.cpp, Word_Game.h, Word_Game.cpp
 
-ID3:          20250641
-NAME3:        Mostafa Mohamed Saleh Farah
-FILES3:       Misere_Game.h, Misere_Game.cpp, Diamond_Game.h, Diamond_Game.cpp
+ID3:           20250641
+NAME3:         Mostafa Mohamed Saleh Farah
+FILES3:        (Part 2) Misere_Game.h, Misere_Game.cpp, Diamond_Game.h, Diamond_Game.cpp
 
-ID4:          20251132
-NAME4:        Khaled Osama Mostafa
-FILES4:       4x4_Game.h, 4x4_Game.cpp, Pyramid_Game.h, Pyramid_Game.cpp
+ID4:           20251132
+NAME4:         Khaled Osama Mostafa
+FILES4:        (Part 2) 4x4_Game.h, 4x4_Game.cpp, Pyramid_Game.h, Pyramid_Game.cpp
 
-GROUP_GAMES:  TBD (3 games from #9-#13 + files)
-MENU_REVIEW:  main.cpp + Peer Review (1->2->3->4->1)
-SMART_AI:     TBD (who implements Smart AI for individual games)
-GUI_BONUS:    TBD (who implements Windows GUI for the app)
+GROUP_GAMES:   #13 Memory Tic-Tac-Toe - Memory_Game.h, Memory_Game.cpp - by Ali Mohamed Abdelaty Mohamed and Khaled Osama Mostafa
+               #9 Numerical Tic-Tac-Toe - Numerical_Game.h, Numerical_Game.cpp - by <name>
+               #11 Infinity Tic-Tac-Toe - Infinity_Game.h, Infinity_Game.cpp - by Mahmoud Ahmed Mohamed Sabry
+               
+MENU_REVIEW:   main.cpp by Ali Mohamed Abdelaty Mohamed + Peer Review (1->2->3->4->1)
+SMART_AI:      Part 2
+GUI_BONUS:     Part 2
 
 GITHUB:        https://github.com/ali-muhammed-404/CS213-Assignment3-OOP-BoardGames
-VIDEO_DESIGN:  https://youtube.com/...
-VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
+VIDEO_DESIGN:  N/A (Part 2)
+VIDEO_GUI:     N/A (Part 2)
