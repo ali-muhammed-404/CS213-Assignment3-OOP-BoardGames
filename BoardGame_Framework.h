@@ -11,7 +11,6 @@
 #include <utility>
 #include <vector>
 
-using namespace std;
 namespace bgf
 {
 
@@ -37,7 +36,7 @@ namespace bgf
 
     /**
      * @brief Represents a move on the board.
-     * For standard games, only (x, y, symbol) are used (origin is nullopt).
+     * For standard games, only (x, y, symbol) are used (origin is std::nullopt).
      * For piece-moving games (like 4x4 Tic-Tac-Toe), origin stores (from_x, from_y).
      */
     template <typename T>
@@ -47,23 +46,23 @@ namespace bgf
         int x;
         int y;
         T symbol;
-        optional<pair<int, int>> origin;
+        std::optional<std::pair<int, int>> origin;
 
     public:
         // Standard move (no origin)
         Move(int x, int y, T symbol)
-            : x(x), y(y), symbol(symbol), origin(nullopt)
+            : x(x), y(y), symbol(symbol), origin(std::nullopt)
         {
         }
 
         // Piece-moving move (with explicit from_x, from_y)
         Move(int x, int y, T symbol, int from_x, int from_y)
-            : x(x), y(y), symbol(symbol), origin(make_pair(from_x, from_y))
+            : x(x), y(y), symbol(symbol), origin(std::make_pair(from_x, from_y))
         {
         }
 
         // Optional-native constructor
-        Move(int x, int y, T symbol, optional<pair<int, int>> origin)
+        Move(int x, int y, T symbol, std::optional<std::pair<int, int>> origin)
             : x(x), y(y), symbol(symbol), origin(origin)
         {
         }
@@ -74,14 +73,14 @@ namespace bgf
         int get_y() const { return y; }
         T get_symbol() const { return symbol; }
 
-        optional<pair<int, int>> get_origin() const { return origin; }
-        optional<int> get_from_x() const
+        std::optional<std::pair<int, int>> get_origin() const { return origin; }
+        std::optional<int> get_from_x() const
         {
-            return origin ? optional<int>(origin->first) : nullopt;
+            return origin ? std::optional<int>(origin->first) : std::nullopt;
         }
-        optional<int> get_from_y() const
+        std::optional<int> get_from_y() const
         {
-            return origin ? optional<int>(origin->second) : nullopt;
+            return origin ? std::optional<int>(origin->second) : std::nullopt;
         }
         bool has_origin() const { return origin.has_value(); }
     };
@@ -95,12 +94,12 @@ namespace bgf
     protected:
         int rows;
         int columns;
-        vector<vector<T>> board;
+        std::vector<std::vector<T>> board;
         int n_moves = 0;
 
     public:
         Board(int rows, int columns, T blank = T{})
-            : rows(rows), columns(columns), board(rows, vector<T>(columns, blank))
+            : rows(rows), columns(columns), board(rows, std::vector<T>(columns, blank))
         {
         }
 
@@ -119,16 +118,16 @@ namespace bgf
 
         // Optional methods for Smart AI (Minimax/Backtracking) and Random bots
         virtual bool undo_move(const Move<T> &move) { return false; }
-        virtual unique_ptr<Board<T>> clone() const { return nullptr; }
-        virtual vector<Move<T>> get_valid_moves(T symbol) const { return {}; }
+        virtual std::unique_ptr<Board<T>> clone() const { return nullptr; }
+        virtual std::vector<Move<T>> get_valid_moves(T symbol) const { return {}; }
 
         // Override in Memory Tic-Tac-Toe to hide cells on screen while keeping board intact
-        virtual vector<vector<T>> get_display_matrix() const
+        virtual std::vector<std::vector<T>> get_display_matrix() const
         {
             return board;
         }
 
-        const vector<vector<T>> &get_board_matrix() const { return board; }
+        const std::vector<std::vector<T>> &get_board_matrix() const { return board; }
         int get_rows() const { return rows; }
         int get_columns() const { return columns; }
         int get_n_moves() const { return n_moves; }
@@ -148,20 +147,20 @@ namespace bgf
     class Player
     {
     protected:
-        string name;
+        std::string name;
         T symbol;
         PlayerType type;
         const Board<T> *boardPtr = nullptr; // Non-owning read-only pointer to the board
 
     public:
-        Player(string name, T symbol, PlayerType type)
+        Player(std::string name, T symbol, PlayerType type)
             : name(name), symbol(symbol), type(type)
         {
         }
 
         virtual ~Player() = default;
 
-        string get_name() const { return name; }
+        std::string get_name() const { return name; }
         T get_symbol() const { return symbol; }
         PlayerType get_type() const { return type; }
 
@@ -169,9 +168,9 @@ namespace bgf
         const Board<T> *get_board_ptr() const { return boardPtr; }
 
         // Override in Random or AI subclasses to pick a move automatically
-        virtual optional<Move<T>> choose_move()
+        virtual std::optional<Move<T>> choose_move()
         {
-            return nullopt;
+            return std::nullopt;
         }
     };
 
@@ -183,23 +182,23 @@ namespace bgf
     class RandomPlayer : public Player<T>
     {
     private:
-        mt19937 rng{random_device{}()};
+        std::mt19937 rng{std::random_device{}()};
 
     public:
-        RandomPlayer(string name, T symbol)
+        RandomPlayer(std::string name, T symbol)
             : Player<T>(name, symbol, PlayerType::RANDOM) {}
 
-        optional<Move<T>> choose_move() override
+        std::optional<Move<T>> choose_move() override
         {
             const Board<T> *board = this->get_board_ptr();
             if (!board)
-                return nullopt;
+                return std::nullopt;
 
-            vector<Move<T>> moves = board->get_valid_moves(this->symbol);
+            std::vector<Move<T>> moves = board->get_valid_moves(this->symbol);
             if (moves.empty())
-                return nullopt;
+                return std::nullopt;
 
-            uniform_int_distribution<int> dist(0, static_cast<int>(moves.size()) - 1);
+            std::uniform_int_distribution<int> dist(0, static_cast<int>(moves.size()) - 1);
             return moves[dist(rng)];
         }
     };
@@ -213,10 +212,10 @@ namespace bgf
     public:
         virtual ~UI() = default;
 
-        virtual void display_message(const string &message) = 0;
-        virtual void display_board_matrix(const vector<vector<T>> &matrix) const = 0;
-        virtual array<shared_ptr<Player<T>>, 2> setup_players() = 0;
-        virtual optional<Move<T>> get_human_move(const Player<T> &player) = 0;
+        virtual void display_message(const std::string &message) = 0;
+        virtual void display_board_matrix(const std::vector<std::vector<T>> &matrix) const = 0;
+        virtual std::array<std::shared_ptr<Player<T>>, 2> setup_players() = 0;
+        virtual std::optional<Move<T>> get_human_move(const Player<T> &player) = 0;
     };
 
     /**
@@ -228,26 +227,26 @@ namespace bgf
     protected:
         int cell_width;
 
-        string prompt_player_name(const string &label)
+        std::string prompt_player_name(const std::string &label)
         {
-            string name;
-            cout << "Enter " << label << " name: ";
-            getline(cin >> ws, name);
+            std::string name;
+            std::cout << "Enter " << label << " name: ";
+            std::getline(std::cin >> std::ws, name);
             return name;
         }
 
-        PlayerType prompt_player_type(const string &label)
+        PlayerType prompt_player_type(const std::string &label)
         {
-            cout << "Choose " << label << " type:\n"
-                 << "1. Human\n"
-                 << "2. Random Computer\n"
-                 << "3. Smart AI\n> ";
+            std::cout << "Choose " << label << " type:\n"
+                      << "1. Human\n"
+                      << "2. Random Computer\n"
+                      << "3. Smart AI\n> ";
             int choice = 1;
-            while (!(cin >> choice) || choice < 1 || choice > 3)
+            while (!(std::cin >> choice) || choice < 1 || choice > 3)
             {
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << "Invalid choice. Enter 1, 2, or 3: ";
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cout << "Invalid choice. Enter 1, 2, or 3: ";
             }
             if (choice == 2)
                 return PlayerType::RANDOM;
@@ -259,12 +258,12 @@ namespace bgf
     public:
         ConsoleUI(int width = 3) : cell_width(width) {}
 
-        void display_message(const string &message) override
+        void display_message(const std::string &message) override
         {
-            cout << message << "\n";
+            std::cout << message << "\n";
         }
 
-        void display_board_matrix(const vector<vector<T>> &matrix) const override
+        void display_board_matrix(const std::vector<std::vector<T>> &matrix) const override
         {
             if (matrix.empty() || matrix[0].empty())
                 return;
@@ -272,19 +271,19 @@ namespace bgf
             int rows = static_cast<int>(matrix.size());
             int cols = static_cast<int>(matrix[0].size());
 
-            cout << "\n    ";
+            std::cout << "\n    ";
             for (int j = 0; j < cols; ++j)
-                cout << setw(cell_width + 1) << j;
-            cout << "\n   " << string((cell_width + 2) * cols, '-') << "\n";
+                std::cout << std::setw(cell_width + 1) << j;
+            std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
 
             for (int i = 0; i < rows; ++i)
             {
-                cout << setw(2) << i << " |";
+                std::cout << std::setw(2) << i << " |";
                 for (int j = 0; j < cols; ++j)
-                    cout << setw(cell_width) << matrix[i][j] << " |";
-                cout << "\n   " << string((cell_width + 2) * cols, '-') << "\n";
+                    std::cout << std::setw(cell_width) << matrix[i][j] << " |";
+                std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
             }
-            cout << endl;
+            std::cout << std::endl;
         }
     };
 
@@ -296,18 +295,18 @@ namespace bgf
     class GameEngine
     {
     private:
-        shared_ptr<Board<T>> boardPtr;
-        array<shared_ptr<Player<T>>, 2> players;
-        shared_ptr<UI<T>> ui;
+        std::shared_ptr<Board<T>> boardPtr;
+        std::array<std::shared_ptr<Player<T>>, 2> players;
+        std::shared_ptr<UI<T>> ui;
 
         int current_turn = 0;
         GameStatus status = GameStatus::IN_PROGRESS;
-        string status_message;
+        std::string status_message;
 
     public:
-        GameEngine(shared_ptr<Board<T>> b,
-                   array<shared_ptr<Player<T>>, 2> p,
-                   shared_ptr<UI<T>> u = nullptr)
+        GameEngine(std::shared_ptr<Board<T>> b,
+                   std::array<std::shared_ptr<Player<T>>, 2> p,
+                   std::shared_ptr<UI<T>> u = nullptr)
             : boardPtr(b), players(p), ui(u)
         {
             players[0]->set_board_ptr(boardPtr.get());
@@ -317,7 +316,7 @@ namespace bgf
         const Board<T> &get_board() const { return *boardPtr; }
         const Player<T> &get_current_player() const { return *players[current_turn]; }
         GameStatus get_status() const { return status; }
-        string get_status_message() const { return status_message; }
+        std::string get_status_message() const { return status_message; }
 
         // Used by both GUI click handlers and Console loop
         bool submit_move(const Move<T> &move)
@@ -360,7 +359,7 @@ namespace bgf
             if (players[current_turn]->get_type() == PlayerType::HUMAN)
                 return false;
 
-            optional<Move<T>> move = players[current_turn]->choose_move();
+            std::optional<Move<T>> move = players[current_turn]->choose_move();
             if (!move)
                 return false;
 
@@ -376,14 +375,14 @@ namespace bgf
             {
                 Player<T> &active = *players[current_turn];
 
-                auto fetch_move = [&]() -> optional<Move<T>>
+                auto fetch_move = [&]() -> std::optional<Move<T>>
                 {
                     return (active.get_type() == PlayerType::HUMAN)
                                ? ui->get_human_move(active)
                                : active.choose_move();
                 };
 
-                optional<Move<T>> move = fetch_move();
+                std::optional<Move<T>> move = fetch_move();
                 while (!move || !submit_move(*move))
                 {
                     ui->display_message("Invalid move. Try again.");
