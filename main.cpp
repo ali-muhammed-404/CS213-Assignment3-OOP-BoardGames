@@ -1,8 +1,10 @@
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
 #include <iostream>
+#include "Memory_Game.h"
 
-void play_xo() {
+void play_xo()
+{
     auto ui = std::make_shared<XOConsoleUI>();
     auto board = std::make_shared<XOBoard>();
     auto players = ui->setup_players();
@@ -11,27 +13,49 @@ void play_xo() {
     game.run();
 }
 
-int main() {
-    while (true) {
+void play_memory()
+{
+    // Create UI, memory board, and players for Memory Tic-Tac-Toe
+    auto ui = std::make_shared<MemoryConsoleUI>();
+    auto board = std::make_shared<MemoryBoard>();
+    auto players = ui->setup_players();
+
+    // Run the game loop through the framework engine
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+int main()
+{
+    while (true)
+    {
         std::cout << "\n==============================\n"
-            << "   FCAI Board Games Menu\n"
-            << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            << "0. Exit\n"
-            << "Choose a game: ";
+                  << "   FCAI Board Games Menu\n"
+                  << "==============================\n"
+                  << "1. Classic X-O (3x3)\n"
+                  << "2. Memory Tic-Tac-Toe\n"
+                  << "0. Exit\n"
+                  << "Choose a game: ";
 
         int choice;
-        if (!(std::cin >> choice)) {
+        if (!(std::cin >> choice))
+        {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             continue;
         }
 
-        if (choice == 0) break;
+        if (choice == 0)
+            break;
 
-        switch (choice) {
+        switch (choice)
+        {
         case 1:
             play_xo();
+            break;
+
+        case 2:
+            play_memory();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
