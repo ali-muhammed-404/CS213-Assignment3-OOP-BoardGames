@@ -31,17 +31,17 @@ public:
     vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
-class XO5x5MinimaxPlayer : public bgf::Player<char>
-{
-private:
-    char opponent_symbol() const;
-    // int minimax(bgf::Board<char> &sim_board, int depth, bool is_maximizing) const;
+// class XO5x5MinimaxPlayer : public bgf::Player<char>
+// {
+// private:
+//     char opponent_symbol() const;
+//     // int minimax(bgf::Board<char> &sim_board, int depth, bool is_maximizing) const;
 
-public:
-    // XO5x5MinimaxPlayer(string name, char symbol);
+// public:
+//     // XO5x5MinimaxPlayer(string name, char symbol);
 
-    optional<bgf::Move<char>> choose_move() override;
-};
+//     optional<bgf::Move<char>> choose_move() override;
+// };
 
 class XO5x5ConsoleUI : public bgf::ConsoleUI<char>
 {

@@ -3,6 +3,7 @@
 #include "InfinityXO_Game.h"
 #include "XO5x5_Game.h"
 #include "Memory_Game.h"
+#include "XO_word_Game.h"
 #include <iostream>
 #include <memory>
 #include <limits>
@@ -49,6 +50,16 @@ void play_memory()
     game.run();
 }
 
+void play_xo_word()
+{
+    auto ui = make_shared<XOWordConsoleUI>();
+    auto players = ui->setup_players();
+    auto board = make_shared<XOWordBoard>(players);
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main()
 {
     while (true)
@@ -60,6 +71,7 @@ int main()
              << "2. X-O (5x5)\n"
              << "3. Infinity X-O (3x3)\n"
              << "4. Memory Tic-Tac-Toe\n"
+             << "5. X-O Word Game\n"
              << "0. Exit\n"
              << "Choose a game: ";
 
@@ -87,6 +99,9 @@ int main()
             break;
         case 4:
             play_memory();
+            break;
+        case 5:
+            play_xo_word();
             break;
         default:
             cout << "Invalid choice. Try again.\n";
