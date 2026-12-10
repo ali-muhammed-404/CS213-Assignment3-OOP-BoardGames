@@ -4,14 +4,13 @@
 #include <limits>
 using namespace std;
 // ==================== InfinityXOBoard ====================
-deque<bgf::Move<char>> InfinityXOBoard::PREV_MOVES;
 
 InfinityXOBoard::InfinityXOBoard()
     : bgf::Board<char>(3, 3, BLANK)
 {
 }
 
-bool InfinityXOBoard::undo_move(const bgf::Move<char> &move)
+bool InfinityXOBoard::simple_undoMove(const bgf::Move<char> &move)
 {
     int x = move.get_x();
     int y = move.get_y();
@@ -26,6 +25,48 @@ bool InfinityXOBoard::undo_move(const bgf::Move<char> &move)
     return true;
 }
 
+bool InfinityXOBoard::undo_move(const bgf::Move<char> &move)
+{
+    int x = move.get_x();
+    int y = move.get_y();
+
+    if (!in_bounds(x, y) || board[x][y] == BLANK || EVICTED_MOVES.empty() || PREV_MOVES.empty())
+    {
+        return false;
+    }
+
+    const optional<bgf::Move<char>> &evicted_move = EVICTED_MOVES.top();
+    if (board[x][y] != move.get_symbol() ||
+        PREV_MOVES.back().get_x() != x || PREV_MOVES.back().get_y() != y ||
+        PREV_MOVES.back().get_symbol() != move.get_symbol())
+    {
+        return false;
+    }
+
+    if (evicted_move)
+    {
+        if (!in_bounds(evicted_move->get_x(), evicted_move->get_y()) ||
+            board[evicted_move->get_x()][evicted_move->get_y()] != BLANK)
+        {
+            return false;
+        }
+    }
+
+    board[x][y] = BLANK;
+    PREV_MOVES.pop_back();
+    --n_moves;
+
+    if (evicted_move)
+    {
+        board[evicted_move->get_x()][evicted_move->get_y()] = evicted_move->get_symbol();
+        PREV_MOVES.push_front(*evicted_move);
+        ++n_moves;
+    }
+
+    EVICTED_MOVES.pop();
+    return true;
+}
+
 bool InfinityXOBoard::update_board(const bgf::Move<char> &move)
 {
     int x = move.get_x();
@@ -37,14 +78,26 @@ bool InfinityXOBoard::update_board(const bgf::Move<char> &move)
         return false;
     }
 
-    board[x][y] = sym;
-    PREV_MOVES.push_back(move);
+    optional<bgf::Move<char>> evicted_move;
     if (n_moves > 5)
     {
-        undo_move(PREV_MOVES.front());
+        if (PREV_MOVES.empty())
+        {
+            return false;
+        }
+
+        evicted_move = PREV_MOVES.front();
+        if (!simple_undoMove(*evicted_move))
+        {
+            return false;
+        }
         PREV_MOVES.pop_front();
     }
+
+    board[x][y] = sym;
+    PREV_MOVES.push_back(move);
     ++n_moves;
+    EVICTED_MOVES.push(evicted_move);
     return true;
 }
 
@@ -95,68 +148,88 @@ vector<bgf::Move<char>> InfinityXOBoard::get_valid_moves(char symbol) const
 
 // ==================== InfinityXOMinimaxPlayer ====================
 
-// InfinityXOMinimaxPlayer::InfinityXOMinimaxPlayer(string name, char symbol)
-//     : bgf::Player<char>(move(name), symbol, bgf::PlayerType::AI) {
-// }
+InfinityXOMinimaxPlayer::InfinityXOMinimaxPlayer(string name, char symbol)
+    : bgf::Player<char>(move(name), symbol, bgf::PlayerType::AI)
+{
+}
 
-// char InfinityXOMinimaxPlayer::opponent_symbol() const {
-//     return (this->symbol == 'X') ? 'O' : 'X';
-// }
+char InfinityXOMinimaxPlayer::opponent_symbol() const
+{
+    return (this->symbol == 'X') ? 'O' : 'X';
+}
 
-// int InfinityXOMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
-//     bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
-//     bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+int InfinityXOMinimaxPlayer::minimax(bgf::Board<char> &sim_board, int depth, bool is_maximizing) const
+{
 
-//     if (sim_board.is_win(self_probe)) return 10 - depth;
-//     if (sim_board.is_win(opp_probe)) return depth - 10;
-//     if (sim_board.is_draw(self_probe)) return 0;
+    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
 
-//     if (is_maximizing) {
-//         int best_score = numeric_limits<int>::min();
-//         for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
-//             sim_board.update_board(move);
-//             best_score = max(best_score, minimax(sim_board, depth + 1, false));
-//             sim_board.undo_move(move);
-//         }
-//         return best_score;
-//     }
-//     else {
-//         int best_score = numeric_limits<int>::max();
-//         for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
-//             sim_board.update_board(move);
-//             best_score = min(best_score, minimax(sim_board, depth + 1, true));
-//             sim_board.undo_move(move);
-//         }
-//         return best_score;
-//     }
-// }
+    if (sim_board.is_win(self_probe))
+        return MOVES_AHEAD + 1 - depth;
+    if (sim_board.is_win(opp_probe))
+        return depth - (MOVES_AHEAD + 1);
 
-// optional<bgf::Move<char>> InfinityXOMinimaxPlayer::choose_move() {
-//     const bgf::Board<char>* board = this->get_board_ptr();
-//     if (!board) return nullopt;
+    if (is_maximizing)
+    {
+        if (depth >= MOVES_AHEAD)
+            return 0;
+        int best_score = numeric_limits<int>::min();
 
-//     unique_ptr<bgf::Board<char>> sim_board = board->clone();
-//     if (!sim_board) return nullopt;
+        for (const auto &move : sim_board.get_valid_moves(this->symbol))
+        {
+            sim_board.update_board(move);
+            best_score = max(best_score, minimax(sim_board, depth + 1, false));
+            sim_board.undo_move(move);
+        }
+        return best_score;
+    }
+    else
+    {
+        if (depth >= MOVES_AHEAD)
+            return 0;
+        int best_score = numeric_limits<int>::max();
+        for (const auto &move : sim_board.get_valid_moves(opponent_symbol()))
+        {
+            sim_board.update_board(move);
+            best_score = min(best_score, minimax(sim_board, depth + 1, true));
+            sim_board.undo_move(move);
+        }
+        return best_score;
+    }
+}
 
-//     vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
-//     if (candidates.empty()) return nullopt;
+optional<bgf::Move<char>> InfinityXOMinimaxPlayer::choose_move()
+{
+    const bgf::Board<char> *board = this->get_board_ptr();
+    if (!board)
+        return nullopt;
 
-//     int best_score = numeric_limits<int>::min();
-//     optional<bgf::Move<char>> best_move = nullopt;
+    unique_ptr<bgf::Board<char>> sim_board = board->clone();
+    if (!sim_board)
+        return nullopt;
 
-//     for (const auto& move : candidates) {
-//         sim_board->update_board(move);
-//         int score = minimax(*sim_board, 0, false);
-//         sim_board->undo_move(move);
+    vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
+    if (candidates.empty())
+        return nullopt;
 
-//         if (score > best_score) {
-//             best_score = score;
-//             best_move = move;
-//         }
-//     }
+    int best_score = numeric_limits<int>::min();
+    optional<bgf::Move<char>> best_move = nullopt;
 
-//     return best_move;
-// }
+    for (const auto &move : candidates)
+    {
+        sim_board->update_board(move);
+        int score = minimax(*sim_board, 0, false);
+        sim_board->undo_move(move);
+
+        if (score > best_score)
+        {
+            best_score = score;
+            best_move = move;
+        }
+    }
+
+    return best_move;
+}
 
 // ==================== InfinityXOConsoleUI ====================
 
@@ -176,8 +249,8 @@ array<shared_ptr<bgf::Player<char>>, 2> InfinityXOConsoleUI::setup_players()
         {
         case bgf::PlayerType::RANDOM:
             return make_shared<bgf::RandomPlayer<char>>(name, symbol);
-        // case bgf::PlayerType::AI:
-        //     return make_shared<InfinityXOMinimaxPlayer>(name, symbol);
+        case bgf::PlayerType::AI:
+            return make_shared<InfinityXOMinimaxPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);

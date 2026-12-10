@@ -7,18 +7,21 @@
 #include <string>
 #include <vector>
 #include <deque>
+#include <stack>
 
 using namespace std;
 class InfinityXOBoard : public bgf::Board<char>
 {
 private:
     static constexpr char BLANK = ' ';
-    static deque<bgf::Move<char>> PREV_MOVES; // saves 6 moves
+    deque<bgf::Move<char>> PREV_MOVES;    // saves 6 moves
+    stack<optional<bgf::Move<char>>> EVICTED_MOVES; // one entry per update; nullopt means no eviction
 
 public:
     InfinityXOBoard();
 
     bool update_board(const bgf::Move<char> &move) override;
+    bool simple_undoMove(const bgf::Move<char> &move);
     bool undo_move(const bgf::Move<char> &move) override;
     bool is_win(const bgf::Player<char> &player) const override;
     bool is_draw(const bgf::Player<char> &player) const override;
@@ -31,10 +34,11 @@ class InfinityXOMinimaxPlayer : public bgf::Player<char>
 {
 private:
     char opponent_symbol() const;
-    // int minimax(bgf::Board<char> &sim_board, int depth, bool is_maximizing) const;
+    int minimax(bgf::Board<char> &sim_board, int depth, bool is_maximizing) const;
+    static constexpr int MOVES_AHEAD = 9;
 
 public:
-    // InfinityXOMinimaxPlayer(string name, char symbol);
+    InfinityXOMinimaxPlayer(string name, char symbol);
 
     optional<bgf::Move<char>> choose_move() override;
 };
