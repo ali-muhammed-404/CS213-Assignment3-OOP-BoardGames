@@ -93,12 +93,9 @@ int main()
              << "2. X-O (5x5)\n"
              << "3. Infinity X-O (3x3)\n"
              << "4. Memory Tic-Tac-Toe\n"
-<<<<<<< Updated upstream
              << "5. X-O Word Game\n"
-=======
-             << "5. Four in a Row (6x7)\n"
-             << "6. SUS (3x3)\n"
->>>>>>> Stashed changes
+             << "6. Four in a Row (6x7)\n"
+             << "7. SUS (3x3)\n"
              << "0. Exit\n"
              << "Choose a game: ";
 
@@ -128,14 +125,12 @@ int main()
             play_memory();
             break;
         case 5:
-<<<<<<< Updated upstream
             play_xo_word();
-=======
+        case 6:
             play_four_in_a_row();
             break;
-        case 6:
+        case 7:
             play_sus();
->>>>>>> Stashed changes
             break;
         default:
             cout << "Invalid choice. Try again.\n";
