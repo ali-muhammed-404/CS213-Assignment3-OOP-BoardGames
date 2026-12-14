@@ -8,11 +8,12 @@
 #include "XO5x5_Game.h"
 #include "SUS_Game.h"
 #include "Memory_Game.h"
-
 #include "XO_word_Game.h"
 #include "FourInARow_Game.h"
 #include "Misere_Game.h"
 #include "Numerical_Game.h"
+#include "FourByFour_Game.h"
+#include "Pyramid_Game.h"
 
 using namespace std;
 
@@ -55,6 +56,7 @@ void play_memory()
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
 void play_four_in_a_row()
 {
     auto ui = make_shared<FourInARowConsoleUI>();
@@ -84,6 +86,7 @@ void play_xo_word()
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
 void play_misere()
 {
     auto ui = make_shared<MisereConsoleUI>();
@@ -93,10 +96,31 @@ void play_misere()
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
 void play_numerical()
 {
     auto ui = make_shared<NumericalConsoleUI>();
     auto board = make_shared<NumericalBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_four_by_four()
+{
+    auto ui = make_shared<FourByFourConsoleUI>();
+    auto board = make_shared<FourByFourBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_pyramid()
+{
+    auto ui = make_shared<PyramidConsoleUI>();
+    auto board = make_shared<PyramidBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -119,6 +143,8 @@ int main()
              << "7. SUS (3x3)\n"
              << "8. Misere Tic-Tac-Toe\n"
              << "9. Numerical Tic-Tac-Toe\n"
+             << "10. 4x4 Tic-Tac-Toe\n"
+             << "11. Pyramid Tic-Tac-Toe\n"
              << "0. Exit\n"
              << "Choose a game: ";
 
@@ -161,6 +187,12 @@ int main()
             break;
         case 9:
             play_numerical();
+            break;
+        case 10:
+            play_four_by_four();
+            break;
+        case 11:
+            play_pyramid();
             break;
 
         default:
