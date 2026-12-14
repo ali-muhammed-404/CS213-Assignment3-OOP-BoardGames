@@ -1,14 +1,18 @@
+#include <iostream>
+#include <memory>
+#include <limits>
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
+// ---------OUR Games---------------- //
 #include "InfinityXO_Game.h"
 #include "XO5x5_Game.h"
 #include "SUS_Game.h"
 #include "Memory_Game.h"
+
 #include "XO_word_Game.h"
-#include <iostream>
-#include <memory>
-#include <limits>
 #include "FourInARow_Game.h"
+#include "Misere_Game.h"
+#include "Numerical_Game.h"
 
 using namespace std;
 
@@ -53,15 +57,14 @@ void play_memory()
 }
 void play_four_in_a_row()
 {
-    auto ui = make_shared<FourInARowConsoleUI>(); // Create Four-in-a-Row console UI
-    auto board = make_shared<FourInARowBoard>();  // Create Four-in-a-Row board
-    auto players = ui->setup_players();           // Setup two players (Human / Random / Smart AI)
+    auto ui = make_shared<FourInARowConsoleUI>();
+    auto board = make_shared<FourInARowBoard>();
+    auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui); // Initialize game engine
-    game.run();                                     // Start game loop
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
-// Run a full match of SUS using the shared BoardGame_Framework engine
 void play_sus()
 {
     auto ui = std::make_shared<SUSConsoleUI>();
@@ -81,6 +84,24 @@ void play_xo_word()
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_misere()
+{
+    auto ui = make_shared<MisereConsoleUI>();
+    auto board = make_shared<MisereBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_numerical()
+{
+    auto ui = make_shared<NumericalConsoleUI>();
+    auto board = make_shared<NumericalBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main()
 {
@@ -96,6 +117,8 @@ int main()
              << "5. X-O Word Game\n"
              << "6. Four in a Row (6x7)\n"
              << "7. SUS (3x3)\n"
+             << "8. Misere Tic-Tac-Toe\n"
+             << "9. Numerical Tic-Tac-Toe\n"
              << "0. Exit\n"
              << "Choose a game: ";
 
@@ -126,12 +149,20 @@ int main()
             break;
         case 5:
             play_xo_word();
+            break;
         case 6:
             play_four_in_a_row();
             break;
         case 7:
             play_sus();
             break;
+        case 8:
+            play_misere();
+            break;
+        case 9:
+            play_numerical();
+            break;
+
         default:
             cout << "Invalid choice. Try again.\n";
             break;
