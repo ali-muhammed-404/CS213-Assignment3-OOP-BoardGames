@@ -103,7 +103,7 @@ void play_numerical()
     auto board = make_shared<NumericalBoard>();
     auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui);
+    bgf::GameEngine<int> game(board, players, ui);
     game.run();
 }
 
